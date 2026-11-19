@@ -1,8 +1,8 @@
 
-<H3>ENTER YOUR NAME</H3>
-<H3>ENTER YOUR REGISTER NO.</H3>
+<H3>ENTER YOUR NAME: MAHASHREE S</H3>
+<H3>ENTER YOUR REGISTER NO.: 212225230163</H3>
 <H3>EX. NO.4</H3>
-<H3>DATE:</H3>
+<H3>DATE:19-11-2026</H3>
 <H1 ALIGN =CENTER>Implementation of MLP with Backpropagation for Multiclassification</H1>
 <H3>Aim:</H3>
 To implement a Multilayer Perceptron for Multi classification
@@ -116,11 +116,66 @@ Normalize our dataset.
 
 <H3>Program:</H3> 
 
-Insert your code here
+```python
+
+import pandas as pd
+import sklearn
+from sklearn import preprocessing
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neural_network import MLPClassifier
+from sklearn.metrics import classification_report, confusion_matrix, accuracy_score
+
+data = pd.read_csv("WineQT.csv")
+
+print(data.head())
+
+X = data.drop(columns=['quality', 'Id'])
+y = data['quality']
+
+print(X.head())
+print(y.head())
+print(y.unique())
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.20, random_state=42, stratify=y
+)
+
+scaler = StandardScaler()
+scaler.fit(X_train)
+
+X_train = scaler.transform(X_train)
+X_test = scaler.transform(X_test)
+
+mlp = MLPClassifier(
+    hidden_layer_sizes=(10, 10, 10),
+    max_iter=1000,
+    random_state=42
+)
+
+mlp.fit(X_train, y_train)
+
+predictions = mlp.predict(X_test)
+
+print("Predictions:")
+print(predictions)
+
+print("Confusion Matrix:")
+print(confusion_matrix(y_test, predictions))
+
+print("Classification Report:")
+print(classification_report(y_test, predictions, zero_division=0))
+
+print("Accuracy:", accuracy_score(y_test, predictions))
+
+```
 
 <H3>Output:</H3>
 
-Show your results here
+<img width="1017" height="691" alt="image" src="https://github.com/user-attachments/assets/345eb460-b202-4ab2-ba12-69f785107666" />
+
+<img width="1002" height="562" alt="image" src="https://github.com/user-attachments/assets/599da287-eff8-4871-bcc8-f03270c95136" />
+
 
 <H3>Result:</H3>
 Thus, MLP is implemented for multi-classification using python.
