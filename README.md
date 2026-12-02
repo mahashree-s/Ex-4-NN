@@ -97,59 +97,88 @@ In the backward pass,
 
 <H3>Algorithm:</H3>
 
-1. Import the necessary libraries of python.
+Import the required Python libraries such as Pandas, NumPy, Matplotlib and Scikit-learn.
 
-2. After that, create a list of attribute names in the dataset and use it in a call to the read_csv() function of the pandas library along with the name of the CSV file containing the dataset.
 
-3. Divide the dataset into two parts. While the first part contains the first four columns that we assign in the variable x. Likewise, the second part contains only the last column that is the class label. Further, assign it to the variable y.
 
-4. Call the train_test_split() function that further divides the dataset into training data and testing data with a testing data size of 20%.
-Normalize our dataset. 
+Load the Dry Bean dataset using the read_csv() function.
 
-5. In order to do that we call the StandardScaler() function. Basically, the StandardScaler() function subtracts the mean from a feature and scales it to the unit variance.
 
-6. Invoke the MLPClassifier() function with appropriate parameters indicating the hidden layer sizes, activation function, and the maximum number of iterations.
 
-7. In order to get the predicted values we call the predict() function on the testing data set.
+Separate the 16 input features into variable X and the target class into variable y.
 
-8. Finally, call the functions confusion_matrix(), and the classification_report() in order to evaluate the performance of our classifier.
 
+
+Divide the dataset into training and testing sets using an 80:20 ratio with stratified sampling.
+
+
+
+Apply StandardScaler() to normalize the input features.
+
+
+
+Create an MLP classifier with three hidden layers using the ReLU activation function.
+
+
+
+Train the MLP model using the backpropagation algorithm.
+
+
+
+Predict the class labels for the testing dataset.
+
+
+
+Calculate the accuracy, confusion matrix and classification report.
+
+
+
+Visualize the confusion matrix and training loss curve using graphs.
 <H3>Program:</H3> 
 
 ```python
 
 import pandas as pd
-import sklearn
-from sklearn import preprocessing
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.neural_network import MLPClassifier
-from sklearn.metrics import classification_report, confusion_matrix, accuracy_score
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
 
-data = pd.read_csv("WineQT.csv")
+data = pd.read_csv("Dry_Bean_Dataset.csv")
 
+print("Dataset:")
 print(data.head())
 
-X = data.drop(columns=['quality', 'Id'])
-y = data['quality']
+print("\nDataset Shape:", data.shape)
+print("\nClass Distribution:")
+print(data["Class"].value_counts())
 
-print(X.head())
-print(y.head())
-print(y.unique())
+X = data.drop("Class", axis=1)
+y = data["Class"]
 
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.20, random_state=42, stratify=y
 )
 
 scaler = StandardScaler()
-scaler.fit(X_train)
 
-X_train = scaler.transform(X_train)
+X_train = scaler.fit_transform(X_train)
 X_test = scaler.transform(X_test)
 
 mlp = MLPClassifier(
-    hidden_layer_sizes=(10, 10, 10),
-    max_iter=1000,
+    hidden_layer_sizes=(128, 64, 32),
+    activation="relu",
+    solver="adam",
+    learning_rate_init=0.001,
+    alpha=0.0001,
+    max_iter=500,
+    early_stopping=True,
+    validation_fraction=0.1,
+    n_iter_no_change=30,
     random_state=42
 )
 
@@ -157,25 +186,54 @@ mlp.fit(X_train, y_train)
 
 predictions = mlp.predict(X_test)
 
-print("Predictions:")
+accuracy = accuracy_score(y_test, predictions)
+
+print("\nPredicted Values:")
 print(predictions)
 
-print("Confusion Matrix:")
-print(confusion_matrix(y_test, predictions))
+print("\nAccuracy:", accuracy * 100, "%")
 
-print("Classification Report:")
-print(classification_report(y_test, predictions, zero_division=0))
+print("\nConfusion Matrix:")
+cm = confusion_matrix(y_test, predictions)
+print(cm)
 
-print("Accuracy:", accuracy_score(y_test, predictions))
+print("\nClassification Report:")
+print(classification_report(y_test, predictions))
+
+plt.figure(figsize=(9, 7))
+sns.heatmap(
+    cm,
+    annot=True,
+    fmt="d",
+    cmap="Blues",
+    xticklabels=mlp.classes_,
+    yticklabels=mlp.classes_
+)
+plt.xlabel("Predicted Class")
+plt.ylabel("Actual Class")
+plt.title("MLP Confusion Matrix")
+plt.show()
+
+plt.figure(figsize=(8, 5))
+plt.plot(mlp.loss_curve_)
+plt.xlabel("Iterations")
+plt.ylabel("Loss")
+plt.title("MLP Training Loss Curve")
+plt.grid(True)
+plt.show()
+
 
 ```
 
 <H3>Output:</H3>
 
-<img width="1017" height="691" alt="image" src="https://github.com/user-attachments/assets/345eb460-b202-4ab2-ba12-69f785107666" />
+<img width="635" height="438" alt="image" src="https://github.com/user-attachments/assets/24213fb1-7ead-458b-b79c-f98174184219" />
 
-<img width="1002" height="562" alt="image" src="https://github.com/user-attachments/assets/599da287-eff8-4871-bcc8-f03270c95136" />
+
+<img width="902" height="572" alt="image" src="https://github.com/user-attachments/assets/b9ec1a87-26b6-4bff-91b3-df86fd6efff5" />
+
+<img width="729" height="423" alt="image" src="https://github.com/user-attachments/assets/e338ba62-2f74-43e0-9ab5-9091c846d883" />
 
 
 <H3>Result:</H3>
-Thus, MLP is implemented for multi-classification using python.
+Thus, the Multilayer Perceptron (MLP) was successfully implemented using the backpropagation algorithm for multiclass classification on the Dry Bean dataset. The performance was evaluated using accuracy, confusion matrix, classification report and training loss curve.
